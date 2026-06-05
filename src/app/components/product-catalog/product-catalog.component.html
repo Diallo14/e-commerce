@@ -1,0 +1,80 @@
+<div class="catalog-section">
+  <!-- Hero Banner -->
+  <div class="hero-banner">
+    <div class="hero-bg-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+    </div>
+    <div class="hero-content">
+      <span class="hero-badge">Collection Guinée 2026</span>
+      <h1 class="hero-title">L'Énergie & le Confort au Quotidien avec <span class="gradient-text">AURA</span></h1>
+      <p class="hero-subtitle">Explorez notre catalogue adapté au style de vie guinéen : kits solaires domestiques, ventilation rechargeable, modems 4G de poche et accessoires robustes conçus pour votre autonomie.</p>
+    </div>
+  </div>
+
+  <div class="catalog-container">
+    <!-- Controls (Filters + Sorting) -->
+    <div class="controls-panel">
+      <!-- Categories scroll list -->
+      <div class="categories-tabs">
+        @for (cat of productService.categories(); track cat) {
+          <button 
+            [class]="productService.selectedCategory() === cat ? 'category-tab active' : 'category-tab'"
+            (click)="selectCategory(cat)"
+          >
+            {{ cat === 'All' ? 'Tous les produits' : cat }}
+          </button>
+        }
+      </div>
+
+      <!-- Sorting -->
+      <div class="sort-selector">
+        <label for="sort-select" class="sort-label">Trier par :</label>
+        <div class="select-wrapper">
+          <select id="sort-select" (change)="setSortBy($event)" [value]="productService.sortBy()" class="custom-select">
+            <option value="featured">Populaires (Recommandé)</option>
+            <option value="priceAsc">Prix : du - au +</option>
+            <option value="priceDesc">Prix : du + au -</option>
+            <option value="rating">Mieux notés</option>
+          </select>
+          <svg class="select-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search status details -->
+    @if (productService.searchQuery()) {
+      <div class="search-info">
+        Résultats de la recherche pour <span class="search-keyword">"{{ productService.searchQuery() }}"</span>
+        <button class="reset-search-btn" (click)="productService.searchQuery.set('')">Réinitialiser</button>
+      </div>
+    }
+
+    <!-- Grid Container -->
+    @if (productService.filteredProducts().length > 0) {
+      <div class="products-grid">
+        @for (prod of productService.filteredProducts(); track prod.id) {
+          <div class="grid-item">
+            <app-product-card [product]="prod"></app-product-card>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Empty State -->
+      <div class="empty-state glass">
+        <div class="empty-icon-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="empty-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h3>Aucun produit trouvé</h3>
+        <p>Nous n'avons trouvé aucun résultat correspondant à vos critères de recherche. Essayez de modifier vos filtres ou termes de recherche.</p>
+        <button class="reset-all-btn" (click)="productService.searchQuery.set(''); productService.selectedCategory.set('All')">
+          Afficher tous les produits
+        </button>
+      </div>
+    }
+  </div>
+</div>

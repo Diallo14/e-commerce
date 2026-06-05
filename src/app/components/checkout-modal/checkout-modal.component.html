@@ -1,0 +1,251 @@
+@if (uiService.isCheckoutOpen()) {
+  <div class="checkout-backdrop" (click)="closeCheckout()">
+    <div class="checkout-card" (click)="$event.stopPropagation()">
+
+      @if (currentStep() < 3) {
+        <button class="close-btn" (click)="closeCheckout()" aria-label="Fermer">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      }
+
+      <div class="checkout-grid" [class.full-confirm]="currentStep() === 3">
+
+        <!-- FORMULAIRE (colonne gauche) -->
+        <div class="form-area">
+
+          @if (currentStep() < 3) {
+            <div class="steps-indicator">
+              <div class="step-dot active">1</div>
+              <div class="step-line" [class.active]="currentStep() > 1"></div>
+              <div class="step-dot" [class.active]="currentStep() > 1">2</div>
+            </div>
+          }
+
+          <!-- ÉTAPE 1 : Livraison -->
+          @if (currentStep() === 1) {
+            <div class="form-step">
+              <h2 class="step-title">Informations de Livraison</h2>
+              <p class="step-subtitle">Indiquez vos coordonnées et votre commune de livraison.</p>
+
+              <div class="form-group">
+                <label class="form-label" for="fullName">Nom complet</label>
+                <input type="text" id="fullName" name="fullName"
+                  [(ngModel)]="orderData.fullName" required
+                  class="form-control" placeholder="Mamadou Diallo" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="email">Adresse e-mail</label>
+                <input type="email" id="email" name="email"
+                  [(ngModel)]="orderData.email" required
+                  class="form-control" placeholder="mamadou@example.com" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="commune">Commune de livraison</label>
+                <div class="select-wrapper">
+                  <select id="commune" name="commune"
+                    [(ngModel)]="orderData.deliveryCommune" required
+                    class="form-control custom-select-input">
+                    <option value="" disabled>-- Choisir une commune --</option>
+                    @for (commune of communes; track commune) {
+                      <option [value]="commune">{{ commune }}</option>
+                    }
+                  </select>
+                  <svg class="select-arrow-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="address">Adresse précise (Quartier, Rue)</label>
+                <input type="text" id="address" name="address"
+                  [(ngModel)]="orderData.deliveryAddress" required
+                  class="form-control" placeholder="Quartier Almamya, Rue KA-017" />
+              </div>
+
+              <button type="button" [disabled]="!isStep1Valid()"
+                class="action-submit-btn" (click)="nextStep()">
+                Continuer vers le paiement
+              </button>
+            </div>
+          }
+
+          <!-- ÉTAPE 2 : Paiement Mobile Money -->
+          @if (currentStep() === 2) {
+            <div class="form-step">
+              <h2 class="step-title">Mode de Paiement</h2>
+              <p class="step-subtitle">Choisissez votre moyen de paiement préféré.</p>
+
+              <!-- Sélection du mode de paiement -->
+              <div class="payment-options">
+                <label class="payment-option" [class.selected]="orderData.paymentMethod === 'om'">
+                  <input type="radio" name="paymentMethod" value="om"
+                    [(ngModel)]="orderData.paymentMethod" />
+                  <div class="payment-icon-box orange-money">
+                    <span class="payment-logo">OM</span>
+                  </div>
+                  <span class="payment-name">Orange Money</span>
+                </label>
+
+                <label class="payment-option" [class.selected]="orderData.paymentMethod === 'momo'">
+                  <input type="radio" name="paymentMethod" value="momo"
+                    [(ngModel)]="orderData.paymentMethod" />
+                  <div class="payment-icon-box mtn-momo">
+                    <span class="payment-logo">MoMo</span>
+                  </div>
+                  <span class="payment-name">MTN MoMo</span>
+                </label>
+
+                <label class="payment-option" [class.selected]="orderData.paymentMethod === 'delivery'">
+                  <input type="radio" name="paymentMethod" value="delivery"
+                    [(ngModel)]="orderData.paymentMethod" />
+                  <div class="payment-icon-box cash-delivery">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="22" height="22">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                  </div>
+                  <span class="payment-name">À la livraison</span>
+                </label>
+              </div>
+
+              <!-- Numéro de téléphone Mobile Money -->
+              @if (orderData.paymentMethod !== 'delivery') {
+                <div class="form-group phone-group">
+                  <label class="form-label" for="phone">
+                    Numéro {{ orderData.paymentMethod === 'om' ? 'Orange Money' : 'MTN MoMo' }}
+                  </label>
+                  <div class="phone-input-wrapper">
+                    <span class="phone-prefix">+224</span>
+                    <input type="tel" id="phone" name="phone"
+                      [(ngModel)]="orderData.phoneNumber" required
+                      class="form-control phone-input"
+                      placeholder="620 00 00 00"
+                      maxlength="9" />
+                  </div>
+                  <p class="phone-hint">
+                    @if (orderData.paymentMethod === 'om') {
+                      Un code de confirmation vous sera envoyé par SMS Orange.
+                    } @else {
+                      Confirmez le paiement MoMo sur votre téléphone MTN.
+                    }
+                  </p>
+                </div>
+              } @else {
+                <div class="delivery-info-box">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Vous paierez en cash à la réception de votre commande à <strong>{{ orderData.deliveryCommune }}</strong>. Notre livreur vous contactera avant de se déplacer.</span>
+                </div>
+              }
+
+              <div class="form-actions-buttons">
+                <button type="button" class="back-btn" (click)="prevStep()">Retour</button>
+                <button type="button" [disabled]="!isStep2Valid()"
+                  class="action-submit-btn" (click)="nextStep()">
+                  Valider la commande
+                </button>
+              </div>
+            </div>
+          }
+
+          <!-- ÉTAPE 3 : Confirmation -->
+          @if (currentStep() === 3) {
+            <div class="form-step confirmation-step">
+              <div class="success-icon-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="success-icon">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h2 class="step-title">Commande Confirmée !</h2>
+              <p class="step-subtitle">Merci pour votre confiance. Votre commande est bien enregistrée.</p>
+
+              <div class="order-summary-box glass">
+                <div class="summary-line">
+                  <span class="label">Réf. Commande :</span>
+                  <span class="value order-ref">{{ orderRef() }}</span>
+                </div>
+                <div class="summary-line">
+                  <span class="label">Client :</span>
+                  <span class="value">{{ orderData.fullName }}</span>
+                </div>
+                <div class="summary-line">
+                  <span class="label">Livraison à :</span>
+                  <span class="value">{{ orderData.deliveryCommune }} — {{ orderData.deliveryAddress }}</span>
+                </div>
+                <div class="summary-line">
+                  <span class="label">Paiement :</span>
+                  <span class="value">{{ getPaymentLabel() }}</span>
+                </div>
+                @if (orderData.paymentMethod !== 'delivery') {
+                  <div class="summary-line">
+                    <span class="label">Tél. {{ getPaymentLabel() }} :</span>
+                    <span class="value">+224 {{ orderData.phoneNumber }}</span>
+                  </div>
+                }
+              </div>
+
+              <p class="delivery-notice">Notre livreur vous contactera dans les <strong>24h</strong> pour confirmer la livraison à <strong>{{ orderData.deliveryCommune }}</strong>.</p>
+
+              <button type="button" class="finish-btn" (click)="closeCheckout()">
+                Retour au catalogue
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- RÉSUMÉ DE COMMANDE (colonne droite) -->
+        @if (currentStep() < 3) {
+          <div class="summary-area">
+            <h3 class="summary-title">Récapitulatif</h3>
+
+            <div class="summary-items">
+              @for (item of cartService.cartItems(); track item.product.id) {
+                <div class="summary-item">
+                  <div class="item-img-wrapper">
+                    <img [src]="item.product.image" [alt]="item.product.name" class="item-img" />
+                    <span class="item-qty-badge">{{ item.quantity }}</span>
+                  </div>
+                  <div class="item-meta">
+                    <span class="item-name">{{ item.product.name }}</span>
+                    <span class="item-price">{{ (item.product.price * item.quantity) | number:'1.0-0' }} GNF</span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="cost-summary">
+              <div class="cost-row">
+                <span>Sous-total</span>
+                <span>{{ cartService.subtotal() | number:'1.0-0' }} GNF</span>
+              </div>
+              <div class="cost-row">
+                <span>Livraison</span>
+                <span>
+                  @if (cartService.shipping() === 0) {
+                    <span class="free-badge">Gratuite</span>
+                  } @else {
+                    {{ cartService.shipping() | number:'1.0-0' }} GNF
+                  }
+                </span>
+              </div>
+              <div class="cost-row tax">
+                <span>Dont TVA (18%)</span>
+                <span>{{ cartService.tax() | number:'1.0-0' }} GNF</span>
+              </div>
+              <div class="cost-row total">
+                <span>Total</span>
+                <span class="total-price">{{ cartService.total() | number:'1.0-0' }} GNF</span>
+              </div>
+            </div>
+          </div>
+        }
+
+      </div>
+    </div>
+  </div>
+}

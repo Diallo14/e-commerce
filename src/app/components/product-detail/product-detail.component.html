@@ -1,0 +1,91 @@
+@if (uiService.selectedProductForDetail(); as prod) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <!-- Close Button -->
+      <button class="close-btn" (click)="onClose()" aria-label="Fermer la modal">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Details Content Grid -->
+      <div class="details-grid">
+        <!-- Image Column -->
+        <div class="image-col">
+          <img [src]="prod.image" [alt]="prod.name" class="detail-image" />
+        </div>
+
+        <!-- Info Column -->
+        <div class="info-col">
+          <span class="category">{{ prod.category }}</span>
+          <h2 class="title">{{ prod.name }}</h2>
+
+          <!-- Rating -->
+          <div class="rating-row">
+            <div class="stars">
+              @for (star of [1, 2, 3, 4, 5]; track star) {
+                <svg [class]="star <= prod.rating ? 'star-icon filled' : 'star-icon'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+              }
+            </div>
+            <span class="rating-text">{{ prod.rating }} / 5 ({{ prod.reviewsCount }} avis clients)</span>
+          </div>
+
+          <!-- Price -->
+          <div class="price-row">
+            <span class="price">${{ prod.price | number:'1.2-2' }}</span>
+            @if (prod.stock > 0) {
+              <span class="stock-status in">En stock ({{ prod.stock }} disponibles)</span>
+            } @else {
+              <span class="stock-status out">Rupture de stock</span>
+            }
+          </div>
+
+          <p class="description">{{ prod.description }}</p>
+
+          <!-- Specifications Bullet List -->
+          <div class="specifications">
+            <h3>Caractéristiques techniques :</h3>
+            <ul class="specs-list">
+              @for (detail of prod.details; track detail) {
+                <li>
+                  <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="16" height="16">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>{{ detail }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <!-- Purchase actions -->
+          @if (prod.stock > 0) {
+            <div class="actions-row">
+              <div class="quantity-selector">
+                <button class="qty-btn" (click)="decrementQty()" [disabled]="quantity() <= 1">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="16" height="16">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4" />
+                  </svg>
+                </button>
+                <span class="qty-number">{{ quantity() }}</span>
+                <button class="qty-btn" (click)="incrementQty()" [disabled]="quantity() >= prod.stock">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="16" height="16">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+
+              <button class="buy-btn" (click)="onAddToCart()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+                <span>Ajouter au panier • ${{ (prod.price * quantity()) | number:'1.2-2' }}</span>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}
